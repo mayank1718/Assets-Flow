@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const assetApiInstance = axios.create({
-  baseURL: "http://localhost:3000/api/assets",
+  baseURL: "/api/assets",
   withCredentials: true,
 });
 

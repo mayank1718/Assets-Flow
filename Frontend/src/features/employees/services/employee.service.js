@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const employeeApiInstance = axios.create({
-  baseURL: "http://localhost:3000/api/employees",
+  baseURL: "/api/employees",
   withCredentials: true,
 });
 

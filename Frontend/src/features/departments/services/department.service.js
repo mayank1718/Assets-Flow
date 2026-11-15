@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const departmentApiInstance = axios.create({
-  baseURL: "http://localhost:3000/api/department",
+  baseURL: "/api/department",
   withCredentials: true,
 });
 
