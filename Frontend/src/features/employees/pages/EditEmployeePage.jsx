@@ -284,7 +284,7 @@ export const EditEmployeePage = () => {
               value={fields.department}
               onChange={handleChange}
               disabled={saving}
-              className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-sm text-slate-900 bg-white outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 disabled:opacity-50 disabled:bg-slate-50 transition-all cursor-pointer"
+              className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-sm text-slate-900 bg-white outline-none focus:ring-2 focus:ring-emerald-200 focus:border-emerald-600 disabled:opacity-50 disabled:bg-slate-50 transition-all cursor-pointer"
             >
               <option value="">Unassigned</option>
               {departments &&
@@ -312,7 +312,7 @@ export const EditEmployeePage = () => {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 transition-colors shadow-2xs disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 transition-colors shadow-2xs disabled:opacity-60"
             >
               <Save className="w-4 h-4" />
               {saving ? "Saving Changes..." : "Save Changes"}

@@ -1,4 +1,5 @@
 import React from "react";
+import Logo from "../../../components/ui/Logo";
 
 /**
  * Reusable form input with label, optional icon, and error state.
@@ -190,26 +191,10 @@ export const ErrorBanner = ({ message }) => {
  * AssetFlow brand wordmark + icon.
  */
 export const AssetFlowBrand = () => (
-  <div className="flex flex-col items-center gap-3">
-    <div className="w-11 h-11 rounded-xl bg-emerald-600 flex items-center justify-center shadow-xs relative">
-      <svg
-        className="w-5 h-5 text-white"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <rect x="2" y="7" width="20" height="14" rx="2" />
-        <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-        <line x1="12" y1="12" x2="12" y2="16" />
-        <line x1="10" y1="14" x2="14" y2="14" />
-      </svg>
-      <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-yellow-400 ring-2 ring-white" />
-    </div>
-    <span className="text-xl font-bold tracking-tight text-slate-900">
-      Asset<span className="text-emerald-700">Flow</span>
+  <div className="flex flex-col items-center gap-2">
+    <Logo variant="full" size="lg" />
+    <span className="text-xs font-medium text-slate-500">
+      Enterprise Asset Management
     </span>
   </div>
 );

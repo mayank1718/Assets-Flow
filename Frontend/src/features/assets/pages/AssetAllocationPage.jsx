@@ -1,74 +1,270 @@
-import React from "react";
-import { Link, useParams } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useAssets } from "../hooks/useAssets";
+import { useEmployee } from "../../employees/hooks/useEmployee";
+import { useDepartment } from "../../departments/hooks/useDepartment";
 import {
   PageLayout,
   PageHeader,
   Card,
+  FormSelect,
+  PrimaryButton,
+  SecondaryButton,
+  ErrorBanner,
+  PageSpinner,
   BackLink,
+  Badge,
+  DetailRow,
 } from "../../shared/components/AdminUI";
 
-/**
- * AssetAllocationPage
- *
- * This page is registered in the router at /assets/:id/allocate.
- * Asset allocation requires a backend endpoint and handler that are not
- * yet present in the existing API service or context hook.
- *
- * Implement the allocation endpoint and add an `allocateAssetHandler`
- * to useAssets.js and asset.service.js before building the full form.
- */
 const AssetAllocationPage = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const {
+    fetchAssetDetailHandler,
+    allocateAssetHandler,
+    returnAssetHandler,
+    loading,
+    error,
+  } = useAssets();
+  const { employees, fetchEmployeesHandler } = useEmployee();
+  const { departments, fetchDepartmentsHandler } = useDepartment();
+
+  const [asset, setAsset] = useState(null);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(null);
+  const [employeeId, setEmployeeId] = useState("");
+  const [departmentId, setDepartmentId] = useState("");
+  const [fieldError, setFieldError] = useState("");
+
+  useEffect(() => {
+    const load = async () => {
+      setInitialLoading(true);
+      await Promise.all([fetchEmployeesHandler(), fetchDepartmentsHandler()]);
+      const data = await fetchAssetDetailHandler(id);
+      if (data) {
+        setAsset(data);
+        const deptId =
+          data.department && typeof data.department === "object"
+            ? data.department._id
+            : data.department || "";
+        setDepartmentId(deptId);
+      } else {
+        setFetchError("Asset not found or could not be loaded.");
+      }
+      setInitialLoading(false);
+    };
+    load();
+  }, [id, fetchAssetDetailHandler, fetchEmployeesHandler, fetchDepartmentsHandler]);
+
+  const activeEmployees = (employees || []).filter(
+    (emp) => emp.isActive !== false,
+  );
+
+  const handleAllocate = async (e) => {
+    e.preventDefault();
+    if (!employeeId) {
+      setFieldError("Please select an employee to allocate this asset to.");
+      return;
+    }
+    setFieldError("");
+    const updated = await allocateAssetHandler(id, {
+      employeeId,
+      department: departmentId || undefined,
+    });
+    if (updated) {
+      navigate(`/assets/${id}`);
+    }
+  };
+
+  const handleReturn = async () => {
+    const updated = await returnAssetHandler(id);
+    if (updated) {
+      navigate(`/assets/${id}`);
+    }
+  };
+
+  if (initialLoading) {
+    return (
+      <PageLayout>
+        <PageSpinner />
+      </PageLayout>
+    );
+  }
+
+  if (fetchError || !asset) {
+    return (
+      <PageLayout>
+        <BackLink to="/assets" label="Back to Assets" />
+        <ErrorBanner message={fetchError || "Asset not found."} />
+      </PageLayout>
+    );
+  }
+
+  const isAllocated = asset.status === "allocated" || Boolean(asset.assignedTo);
+  const isUnavailable =
+    asset.status === "retired" || asset.status === "maintenance";
 
   return (
     <PageLayout>
       <BackLink to={`/assets/${id}`} label="Back to Asset" />
       <PageHeader
-        title="Allocate Asset"
-        description="Assign this asset to a user or department."
+        title={isAllocated ? "Return Allocated Asset" : "Allocate Asset"}
+        description={
+          isAllocated
+            ? "Return this asset to available inventory."
+            : "Assign this asset to an active employee and department."
+        }
       />
 
-      <div className="max-w-2xl">
+      <div className="max-w-2xl space-y-6">
+        {error && <ErrorBanner message={error} />}
+
         <Card>
-          <div className="px-6 py-10 text-center">
-            <div className="w-12 h-12 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto mb-4">
-              <svg
-                className="w-6 h-6 text-amber-500"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="16" x2="12.01" y2="16" />
-              </svg>
+          <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">
+                {asset.name}
+              </h2>
+              {asset.assetTag && (
+                <span className="font-mono text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded mt-1 inline-block">
+                  {asset.assetTag}
+                </span>
+              )}
             </div>
-            <h2 className="text-base font-semibold text-slate-800">
-              Allocation Not Yet Implemented
-            </h2>
-            <p className="mt-2 text-sm text-slate-500 max-w-sm mx-auto">
-              The asset allocation feature requires a backend{" "}
-              <code className="text-xs bg-slate-100 px-1.5 py-0.5 rounded">
-                POST /api/assets/:id/allocate
-              </code>{" "}
-              endpoint and a corresponding{" "}
-              <code className="text-xs bg-slate-100 px-1.5 py-0.5 rounded">
-                allocateAssetHandler
-              </code>{" "}
-              in <code className="text-xs bg-slate-100 px-1.5 py-0.5 rounded">useAssets.js</code>.
-              Once those are available, the form can be built here.
-            </p>
-            <div className="mt-6">
-              <Link
-                to={`/assets/${id}`}
-                className="inline-flex items-center h-10 px-4 rounded-lg text-sm font-medium text-slate-700 border border-slate-200 hover:bg-slate-50 transition-colors duration-150"
-              >
-                Back to Asset
-              </Link>
-            </div>
+            <Badge
+              variant={
+                isAllocated
+                  ? "blue"
+                  : asset.status === "available"
+                    ? "emerald"
+                    : "amber"
+              }
+            >
+              {asset.status}
+            </Badge>
+          </div>
+
+          <div className="px-6 py-5">
+            {isAllocated ? (
+              <div className="space-y-5">
+                <dl>
+                  <DetailRow
+                    label="Assigned To"
+                    value={
+                      asset.assignedTo?.fullName ||
+                      asset.assignedTo?.email ||
+                      "Assigned Employee"
+                    }
+                  />
+                  <DetailRow
+                    label="Employee Email"
+                    value={asset.assignedTo?.email || "—"}
+                  />
+                  <DetailRow
+                    label="Allocated Date"
+                    value={
+                      asset.allocatedDate
+                        ? new Date(asset.allocatedDate).toLocaleDateString(
+                            "en-GB",
+                            { day: "numeric", month: "short", year: "numeric" },
+                          )
+                        : "—"
+                    }
+                  />
+                </dl>
+
+                <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
+                  <PrimaryButton
+                    type="button"
+                    loading={loading}
+                    disabled={loading}
+                    onClick={handleReturn}
+                  >
+                    Return Asset to Inventory
+                  </PrimaryButton>
+                  <SecondaryButton
+                    type="button"
+                    disabled={loading}
+                    onClick={() => navigate(`/assets/${id}`)}
+                  >
+                    Cancel
+                  </SecondaryButton>
+                </div>
+              </div>
+            ) : isUnavailable ? (
+              <div className="space-y-4">
+                <p className="text-sm text-slate-600">
+                  This asset is currently in{" "}
+                  <strong className="capitalize">{asset.status}</strong> status
+                  and cannot be allocated. Update the asset status to{" "}
+                  <strong>available</strong> first.
+                </p>
+                <SecondaryButton
+                  type="button"
+                  onClick={() => navigate(`/assets/${id}`)}
+                >
+                  Back to Asset
+                </SecondaryButton>
+              </div>
+            ) : (
+              <form onSubmit={handleAllocate} noValidate className="space-y-5">
+                <FormSelect
+                  id="alloc-employee"
+                  name="employeeId"
+                  label="Assign to Employee"
+                  required
+                  value={employeeId}
+                  onChange={(e) => {
+                    setEmployeeId(e.target.value);
+                    if (fieldError) setFieldError("");
+                  }}
+                  error={fieldError}
+                  disabled={loading}
+                >
+                  <option value="">Select an active employee</option>
+                  {activeEmployees.map((emp) => (
+                    <option key={emp._id} value={emp._id}>
+                      {emp.fullName || emp.email}
+                      {emp.employeeId ? ` (${emp.employeeId})` : ""}
+                    </option>
+                  ))}
+                </FormSelect>
+
+                <FormSelect
+                  id="alloc-department"
+                  name="departmentId"
+                  label="Department (Optional)"
+                  value={departmentId}
+                  onChange={(e) => setDepartmentId(e.target.value)}
+                  disabled={loading}
+                >
+                  <option value="">Keep current / employee department</option>
+                  {(departments || []).map((dept) => (
+                    <option key={dept._id} value={dept._id}>
+                      {dept.name} ({dept.code})
+                    </option>
+                  ))}
+                </FormSelect>
+
+                <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
+                  <PrimaryButton
+                    type="submit"
+                    loading={loading}
+                    disabled={loading}
+                  >
+                    Confirm Allocation
+                  </PrimaryButton>
+                  <SecondaryButton
+                    type="button"
+                    disabled={loading}
+                    onClick={() => navigate(`/assets/${id}`)}
+                  >
+                    Cancel
+                  </SecondaryButton>
+                </div>
+              </form>
+            )}
           </div>
         </Card>
       </div>

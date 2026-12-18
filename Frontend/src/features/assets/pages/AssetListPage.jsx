@@ -49,6 +49,7 @@ const AssetListPage = () => {
   const { fetchDepartmentsHandler, departments } = useDepartment();
   const { user } = useAuth();
 
+  const isAdmin = user?.role === "admin";
   const isAdminOrManager =
     user && (user.role === "admin" || user.role === "assetManager");
 
@@ -201,19 +202,27 @@ const AssetListPage = () => {
                         {isAdminOrManager && (
                           <>
                             <Link
+                              to={`/assets/${asset._id}/allocate`}
+                              className="inline-flex items-center h-8 px-3 rounded-lg text-xs font-medium text-amber-700 border border-amber-200 hover:bg-amber-50 transition-colors duration-150"
+                            >
+                              {asset.status === "allocated" ? "Return" : "Allocate"}
+                            </Link>
+                            <Link
                               to={`/assets/${asset._id}/edit`}
                               className="inline-flex items-center h-8 px-3 rounded-lg text-xs font-medium text-emerald-700 border border-emerald-200 hover:bg-emerald-50 transition-colors duration-150"
                             >
                               Edit
                             </Link>
-                            <button
-                              type="button"
-                              onClick={() => openDeleteDialog(asset)}
-                              className="inline-flex items-center h-8 px-3 rounded-lg text-xs font-medium text-red-600 border border-red-200 hover:bg-red-50 transition-colors duration-150"
-                            >
-                              Delete
-                            </button>
                           </>
+                        )}
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            onClick={() => openDeleteDialog(asset)}
+                            className="inline-flex items-center h-8 px-3 rounded-lg text-xs font-medium text-red-600 border border-red-200 hover:bg-red-50 transition-colors duration-150"
+                          >
+                            Delete
+                          </button>
                         )}
                       </div>
                     </td>

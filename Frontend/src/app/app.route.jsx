@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 
 // Auth pages
 import Login from "../features/auth/pages/Login";
@@ -205,5 +205,11 @@ export const routes = createBrowserRouter([
         ],
       },
     ],
+  },
+
+  // Catch-all fallback
+  {
+    path: "*",
+    element: <Navigate to="/" replace />,
   },
 ]);

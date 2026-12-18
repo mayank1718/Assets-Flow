@@ -74,6 +74,8 @@ export const BookingDetailsPage = () => {
   const [feedback, setFeedback] = useState(null);
 
   const isManagerOrAdmin =
+    user?.role === "admin" || user?.role === "assetManager";
+  const canReviewRole =
     user?.role === "admin" ||
     user?.role === "assetManager" ||
     user?.role === "approver";
@@ -131,8 +133,8 @@ export const BookingDetailsPage = () => {
   const canReview = useMemo(() => {
     if (!booking) return false;
     if (booking.status?.toLowerCase() !== "pending") return false;
-    return isManagerOrAdmin;
-  }, [booking, isManagerOrAdmin]);
+    return canReviewRole;
+  }, [booking, canReviewRole]);
 
   const handleConfirmCancel = async () => {
     setActionLoading(true);
@@ -251,7 +253,7 @@ export const BookingDetailsPage = () => {
           {canReview && (
             <Link
               to="/bookings/review"
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-2xs"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors shadow-2xs"
             >
               <Check className="w-4 h-4 stroke-[2.5]" />
               Go to Review Page
@@ -262,7 +264,7 @@ export const BookingDetailsPage = () => {
             <button
               type="button"
               onClick={() => setCompleteModalOpen(true)}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 transition-colors shadow-2xs"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 transition-colors shadow-2xs"
             >
               <Check className="w-4 h-4 stroke-[2.5]" />
               Mark as Completed
@@ -334,7 +336,7 @@ export const BookingDetailsPage = () => {
         <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
                 <Box className="w-4 h-4" />
               </div>
               <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
@@ -344,7 +346,7 @@ export const BookingDetailsPage = () => {
             {assetId && (
               <Link
                 to={`/assets/${assetId}`}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
               >
                 View Asset Details
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -389,7 +391,7 @@ export const BookingDetailsPage = () => {
         {/* Section 2: Reservation Schedule & Purpose */}
         <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs">
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4 mb-4">
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
               <Calendar className="w-4 h-4" />
             </div>
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">

@@ -19,8 +19,14 @@ const DashboardRedirect = () => {
     case "employee":
       return <Navigate to="/employee/dashboard" replace />;
 
+    case "approver":
+      return <Navigate to="/bookings/review" replace />;
+
+    case "auditor":
+      return <Navigate to="/bookings" replace />;
+
     default:
-      return <Navigate to="/login" replace />;
+      return <Navigate to="/unauthorized" replace />;
   }
 };
 

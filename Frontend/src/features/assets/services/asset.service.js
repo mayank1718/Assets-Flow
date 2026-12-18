@@ -1,7 +1,9 @@
 import axios from "axios";
 
+const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+
 const assetApiInstance = axios.create({
-  baseURL: "/api/assets",
+  baseURL: `${API_BASE}/api/assets`,
   withCredentials: true,
 });
 
@@ -22,6 +24,19 @@ export const getAssetDetail = async (id) => {
 
 export const updateAsset = async (id, assetData) => {
   const response = await assetApiInstance.patch(`/${id}`, assetData);
+  return response.data;
+};
+
+export const allocateAsset = async (id, allocationData) => {
+  const response = await assetApiInstance.post(
+    `/${id}/allocate`,
+    allocationData,
+  );
+  return response.data;
+};
+
+export const returnAsset = async (id) => {
+  const response = await assetApiInstance.post(`/${id}/return`);
   return response.data;
 };
 

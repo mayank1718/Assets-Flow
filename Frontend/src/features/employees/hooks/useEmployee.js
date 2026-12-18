@@ -1,6 +1,11 @@
-import { useContext } from "react";
+import { useCallback, useContext } from "react";
 import { EmployeeContext } from "../contexts/employee.context";
-import { getEmployeeById, getEmployees, updateEmployee, updateEmployeeStatus } from "../services/employee.service";
+import {
+  getEmployeeById,
+  getEmployees,
+  updateEmployee,
+  updateEmployeeStatus,
+} from "../services/employee.service";
 
 export const useEmployee = () => {
   const context = useContext(EmployeeContext);
@@ -12,8 +17,7 @@ export const useEmployee = () => {
   const { employees, loading, error, setEmployees, setError, setLoading } =
     context;
 
-  // Fetch all employees
-  const fetchEmployeesHandler = async () => {
+  const fetchEmployeesHandler = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -22,78 +26,83 @@ export const useEmployee = () => {
       setEmployees(response.data);
 
       return response.success;
-    } catch (error) {
-      setError(error.response?.data?.message || "Failed to fetch employees");
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to fetch employees");
       return false;
     } finally {
       setLoading(false);
     }
-  };
+  }, [setEmployees, setError, setLoading]);
 
-  // Fetch one employee
-  const fetchEmployeeByIdHandler = async (id) => {
-    try {
-      setLoading(true);
-      setError(null);
+  const fetchEmployeeByIdHandler = useCallback(
+    async (id) => {
+      try {
+        setLoading(true);
+        setError(null);
 
-      const response = await getEmployeeById(id);
+        const response = await getEmployeeById(id);
+        return response.data;
+      } catch (err) {
+        setError(err.response?.data?.message || "Failed to fetch employee");
+        return null;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [setError, setLoading],
+  );
 
-      return response.data;
-    } catch (error) {
-      setError(error.response?.data?.message || "Failed to fetch employee");
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  };
+  const updateEmployeeHandler = useCallback(
+    async (id, employeeData) => {
+      try {
+        setLoading(true);
+        setError(null);
 
-  // Update employee details
-  const updateEmployeeHandler = async (id, employeeData) => {
-    try {
-      setLoading(true);
-      setError(null);
+        const response = await updateEmployee(id, employeeData);
 
-      const response = await updateEmployee(id, employeeData);
+        setEmployees((prevEmployees) =>
+          prevEmployees.map((employee) =>
+            employee._id === id ? response.data : employee,
+          ),
+        );
 
-      setEmployees((prevEmployees) =>
-        prevEmployees.map((employee) =>
-          employee._id === id ? response.data : employee,
-        ),
-      );
+        return response.success;
+      } catch (err) {
+        setError(err.response?.data?.message || "Failed to update employee");
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [setEmployees, setError, setLoading],
+  );
 
-      return response.success;
-    } catch (error) {
-      setError(error.response?.data?.message || "Failed to update employee");
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  };
+  const updateEmployeeStatusHandler = useCallback(
+    async (id, isActive) => {
+      try {
+        setLoading(true);
+        setError(null);
 
-  // Activate or deactivate employee
-  const updateEmployeeStatusHandler = async (id, isActive) => {
-    try {
-      setLoading(true);
-      setError(null);
+        const response = await updateEmployeeStatus(id, isActive);
 
-      const response = await updateEmployeeStatus(id, isActive);
+        setEmployees((prevEmployees) =>
+          prevEmployees.map((employee) =>
+            employee._id === id ? response.data : employee,
+          ),
+        );
 
-      setEmployees((prevEmployees) =>
-        prevEmployees.map((employee) =>
-          employee._id === id ? response.data : employee,
-        ),
-      );
-
-      return response.success;
-    } catch (error) {
-      setError(
-        error.response?.data?.message || "Failed to update employee status",
-      );
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  };
+        return response.success;
+      } catch (err) {
+        setError(
+          err.response?.data?.message || "Failed to update employee status",
+        );
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [setEmployees, setError, setLoading],
+  );
 
   return {
     loading,

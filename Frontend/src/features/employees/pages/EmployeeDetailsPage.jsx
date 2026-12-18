@@ -208,10 +208,10 @@ export const EmployeeDetailsPage = () => {
                 <Mail className="w-3.5 h-3.5 text-slate-400" />
                 {employee.email}
               </span>
-              {employee._id && (
+              {employee.employeeId && (
                 <span className="flex items-center gap-1.5 font-mono">
                   <BadgeCheck className="w-3.5 h-3.5 text-slate-400" />
-                  ID: {employee._id}
+                  ID: {employee.employeeId}
                 </span>
               )}
             </div>
@@ -246,9 +246,9 @@ export const EmployeeDetailsPage = () => {
                 Employee ID
               </dt>
               <dd className="font-mono font-semibold text-slate-900">
-                {employee._id ? (
+                {employee.employeeId ? (
                   <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-xs">
-                    {employee._id}
+                    {employee.employeeId}
                   </span>
                 ) : (
                   "—"

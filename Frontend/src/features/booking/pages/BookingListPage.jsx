@@ -81,6 +81,8 @@ export const BookingListPage = () => {
 
   const isEmployee = user?.role === "employee";
   const isManagerOrAdmin =
+    user?.role === "admin" || user?.role === "assetManager";
+  const canReviewRole =
     user?.role === "admin" ||
     user?.role === "assetManager" ||
     user?.role === "approver";
@@ -326,7 +328,7 @@ export const BookingListPage = () => {
               </Link>
             )}
 
-            {isManagerOrAdmin && (
+            {canReviewRole && (
               <Link
                 to="/bookings/review"
                 className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100/70 transition-colors"
@@ -477,7 +479,7 @@ export const BookingListPage = () => {
           isEmployee ? (
             <Link
               to="/bookings/create"
-              className="inline-flex items-center gap-2 h-9 px-4 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-2xs"
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors shadow-2xs"
             >
               <CalendarPlus className="w-3.5 h-3.5" />
               Request a Booking

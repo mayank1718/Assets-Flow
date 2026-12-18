@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import bookingModel from "../models/booking.model.js";
 import assetModel from "../models/asset.model.js";
 
@@ -10,6 +11,13 @@ export const createBooking = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: "Asset, dates, and purpose are required",
+      });
+    }
+
+    if (!mongoose.isValidObjectId(asset)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid asset ID",
       });
     }
 
@@ -34,6 +42,13 @@ export const createBooking = async (req, res, next) => {
       return res.status(404).json({
         success: false,
         message: "Asset not found",
+      });
+    }
+
+    if (foundAsset.status === "retired" || foundAsset.status === "maintenance") {
+      return res.status(400).json({
+        success: false,
+        message: `Asset cannot be booked while in ${foundAsset.status} status`,
       });
     }
 
@@ -81,8 +96,8 @@ export const getBookings = async (req, res, next) => {
     const bookings = await bookingModel
       .find(filter)
       .populate("asset")
-      .populate("requestedBy", "name email employeeId")
-      .populate("reviewedBy", "name email")
+      .populate("requestedBy", "fullName email employeeId")
+      .populate("reviewedBy", "fullName email")
       .sort({ createdAt: -1 });
 
     res.status(200).json({
@@ -97,11 +112,18 @@ export const getBookings = async (req, res, next) => {
 // Get booking by ID
 export const getBookingById = async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid booking ID",
+      });
+    }
+
     const booking = await bookingModel
       .findById(req.params.id)
       .populate("asset")
-      .populate("requestedBy", "name email employeeId")
-      .populate("reviewedBy", "name email");
+      .populate("requestedBy", "fullName email employeeId")
+      .populate("reviewedBy", "fullName email");
 
     if (!booking) {
       return res.status(404).json({
@@ -112,7 +134,7 @@ export const getBookingById = async (req, res, next) => {
 
     if (
       req.user.role === "employee" &&
-      booking.requestedBy._id.toString() !== req.user._id
+      booking.requestedBy._id.toString() !== req.user._id.toString()
     ) {
       return res.status(403).json({
         success: false,
@@ -132,6 +154,13 @@ export const getBookingById = async (req, res, next) => {
 // Approve or reject booking
 export const reviewBooking = async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid booking ID",
+      });
+    }
+
     const { status, rejectionReason } = req.body;
 
     if (!["approved", "rejected"].includes(status)) {
@@ -202,6 +231,13 @@ export const reviewBooking = async (req, res, next) => {
 // Cancel booking
 export const cancelBooking = async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid booking ID",
+      });
+    }
+
     const booking = await bookingModel.findById(req.params.id);
 
     if (!booking) {
@@ -214,7 +250,7 @@ export const cancelBooking = async (req, res, next) => {
     // Employees can cancel only their own pending bookings.
     if (
       req.user.role === "employee" &&
-      booking.requestedBy.toString() !== req.user._id
+      booking.requestedBy.toString() !== req.user._id.toString()
     ) {
       return res.status(403).json({
         success: false,
@@ -245,6 +281,13 @@ export const cancelBooking = async (req, res, next) => {
 // Mark approved booking as completed
 export const completeBooking = async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid booking ID",
+      });
+    }
+
     const booking = await bookingModel.findById(req.params.id);
 
     if (!booking) {

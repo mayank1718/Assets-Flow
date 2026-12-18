@@ -60,7 +60,7 @@ export const EmployeeListPage = () => {
     return employees.filter((emp) => {
       const name = (emp.fullName || emp.name || "").toLowerCase();
       const email = (emp.email || "").toLowerCase();
-      const empId = (emp._id || "").toLowerCase();
+      const empId = (emp.employeeId || emp._id || "").toLowerCase();
       const dept = getDeptName(emp.department).toLowerCase();
       return (
         name.includes(query) ||
@@ -137,12 +137,12 @@ export const EmployeeListPage = () => {
       title: "Employee ID",
       key: "employeeId",
       render: (emp) =>
-        emp._id ? (
+        emp.employeeId ? (
           <span className="font-mono text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium">
-            {emp._id}
+            {emp.employeeId}
           </span>
         ) : (
-          "—"
+          <span className="text-xs text-slate-400">—</span>
         ),
     },
     {

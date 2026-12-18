@@ -9,6 +9,8 @@ export const Unauthorized = () => {
   const getDashboardLink = () => {
     if (user?.role === "admin") return "/admin/dashboard";
     if (user?.role === "assetManager") return "/asset-manager/dashboard";
+    if (user?.role === "approver") return "/bookings/review";
+    if (user?.role === "auditor") return "/bookings";
     return "/employee/dashboard";
   };
 

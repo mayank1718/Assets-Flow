@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import {
   FormInput,
@@ -15,33 +15,42 @@ const INITIAL_FIELDS = {
   password: "",
 };
 
+const validate = (values) => {
+  const errs = {};
+  if (!values.fullName.trim()) {
+    errs.fullName = "Full name is required.";
+  } else if (values.fullName.trim().length < 2) {
+    errs.fullName = "Full name must be at least 2 characters.";
+  }
+  if (!values.email.trim()) {
+    errs.email = "Email is required.";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
+    errs.email = "Enter a valid email address.";
+  }
+  if (!values.password) {
+    errs.password = "Password is required.";
+  } else if (values.password.length < 8 || values.password.length > 18) {
+    errs.password = "Password must be between 8 and 18 characters.";
+  }
+  return errs;
+};
+
 const Register = () => {
   const navigate = useNavigate();
-  const { handleRegister, loading, error } = useAuth();
+  const { user, handleRegister, loading, error, clearError } = useAuth();
 
   const [fields, setFields] = useState(INITIAL_FIELDS);
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
 
-  const validate = (values) => {
-    const errs = {};
-    if (!values.fullName.trim()) errs.fullName = "Full name is required.";
-    if (!values.email.trim()) {
-      errs.email = "Email is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
-      errs.email = "Enter a valid email address.";
-    }
-    if (!values.password) {
-      errs.password = "Password is required.";
-    } else if (values.password.length < 8) {
-      errs.password = "Password must be at least 8 characters.";
-    }
-    if (!values.department.trim()) errs.department = "Department is required.";
-    if (!values.employeeId.trim()) errs.employeeId = "Employee ID is required.";
-    if (!values.designation.trim()) errs.designation = "Designation is required.";
-    return errs;
-  };
+  useEffect(() => {
+    clearError();
+  }, [clearError]);
+
+  if (user) {
+    return <Navigate to="/" replace />;
+  }
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -54,15 +63,17 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitted(true);
+
     const errs = validate(fields);
     if (Object.keys(errs).length > 0) {
       setFieldErrors(errs);
       return;
     }
+
     setFieldErrors({});
     const success = await handleRegister(
-      fields.fullName,
-      fields.email,
+      fields.fullName.trim(),
+      fields.email.trim(),
       fields.password,
     );
     if (success) {
@@ -72,6 +83,7 @@ const Register = () => {
 
   const apiErrorMessage = error
     ? error?.response?.data?.message ||
+      error?.response?.data?.error?.[0]?.msg ||
       error?.message ||
       "Registration failed. Please try again."
     : null;
@@ -160,7 +172,7 @@ const Register = () => {
 
             {/* Divider */}
             <div className="border-t border-slate-100 my-1" />
-          
+
             <div className="mt-2">
               <PrimaryButton
                 type="submit"

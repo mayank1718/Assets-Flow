@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import {
   FormInput,
@@ -11,12 +11,20 @@ import {
 
 const Login = () => {
   const navigate = useNavigate();
-  const { handleLogin, loading, error } = useAuth();
+  const { user, handleLogin, loading, error, clearError } = useAuth();
 
   const [fields, setFields] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    clearError();
+  }, [clearError]);
+
+  if (user) {
+    return <Navigate to="/" replace />;
+  }
 
   const validate = (values) => {
     const errs = {};
@@ -58,6 +66,7 @@ const Login = () => {
   // Extract a readable error message from the auth context error
   const apiErrorMessage = error
     ? error?.response?.data?.message ||
+      error?.response?.data?.error?.[0]?.msg ||
       error?.message ||
       "Something went wrong. Please try again."
     : null;

@@ -117,7 +117,7 @@ export const AssetManagerDashboard = () => {
           </Link>
           <Link
             to={`/assets/${item._id}/edit`}
-            className="inline-flex items-center h-7 px-2.5 rounded text-xs font-medium text-blue-600 border border-blue-200 hover:bg-blue-50 transition-colors"
+            className="inline-flex items-center h-7 px-2.5 rounded text-xs font-medium text-emerald-700 border border-emerald-200 hover:bg-emerald-50 transition-colors"
           >
             Edit
           </Link>
@@ -138,7 +138,7 @@ export const AssetManagerDashboard = () => {
           <div className="flex items-center gap-2.5">
             <Link
               to="/assets/create"
-              className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 transition-colors shadow-2xs"
+              className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 transition-colors shadow-2xs"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               Add Asset
@@ -154,7 +154,7 @@ export const AssetManagerDashboard = () => {
           value={loading ? "—" : totalAssets}
           subtitle="All catalogued equipment"
           icon={Box}
-          iconColor="text-blue-600 bg-blue-50 border-blue-100"
+          iconColor="text-emerald-700 bg-emerald-50 border-emerald-100"
           to="/assets"
         />
         <StatCard
@@ -170,7 +170,7 @@ export const AssetManagerDashboard = () => {
           value={loading ? "—" : allocatedAssets}
           subtitle="Assigned to staff or units"
           icon={Clock}
-          iconColor="text-indigo-600 bg-indigo-50 border-indigo-100"
+          iconColor="text-amber-700 bg-amber-50 border-amber-100"
           to="/assets"
         />
         <StatCard
@@ -203,7 +203,7 @@ export const AssetManagerDashboard = () => {
           </Link>
           <Link
             to="/assets/create"
-            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-2xs"
+            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors shadow-2xs"
           >
             <Plus className="w-3.5 h-3.5" />
             Register Asset
@@ -222,7 +222,7 @@ export const AssetManagerDashboard = () => {
           </div>
           <Link
             to="/assets"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
           >
             View all inventory
             <ArrowRight className="w-3.5 h-3.5" />
@@ -238,7 +238,7 @@ export const AssetManagerDashboard = () => {
           emptyAction={
             <Link
               to="/assets/create"
-              className="inline-flex items-center gap-2 h-9 px-4 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors"
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               Add First Asset

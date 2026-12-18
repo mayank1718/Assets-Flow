@@ -22,8 +22,16 @@ const assetSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      enum : [],
-      deafult : "other",
+      enum: [
+        "electronics",
+        "furniture",
+        "vehicles",
+        "machinery",
+        "tools",
+        "software",
+        "other",
+      ],
+      default: "other",
       required: true,
     },
     department: {
@@ -69,6 +77,15 @@ const assetSchema = new mongoose.Schema(
       type: String,
       enum: ["new", "good", "fair", "poor", "damaged"],
       default: "new",
+    },
+    assignedTo: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "users",
+      default: null,
+    },
+    allocatedDate: {
+      type: Date,
+      default: null,
     },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,

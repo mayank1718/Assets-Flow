@@ -1,8 +1,9 @@
 import React from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
-import { X, Layers, LogOut, Shield } from "lucide-react";
+import { X, LogOut, Shield } from "lucide-react";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 import { getNavItems, isNavItemActive } from "./navConfig";
+import Logo from "../ui/Logo";
 
 export const MobileSidebar = ({ open, onClose }) => {
   const { user, handleLogout } = useAuth();
@@ -30,15 +31,9 @@ export const MobileSidebar = ({ open, onClose }) => {
           <Link
             to="/"
             onClick={onClose}
-            className="flex items-center gap-2.5 no-underline"
+            className="flex items-center no-underline"
           >
-            <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white shadow-xs relative">
-              <Layers className="w-4 h-4 stroke-[2.25]" />
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-yellow-400 ring-2 ring-white" />
-            </div>
-            <span className="text-base font-bold tracking-tight text-slate-900">
-              Asset<span className="text-emerald-700">Flow</span>
-            </span>
+            <Logo variant="full" size="sm" />
           </Link>
           <button
             type="button"

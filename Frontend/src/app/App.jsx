@@ -7,7 +7,7 @@ const App = () => {
   const { handleGetMe } = useAuth();
   useEffect(() => {
     handleGetMe();
-  }, []);
+  }, [handleGetMe]);
   return <RouterProvider router={routes} />;
 };
 

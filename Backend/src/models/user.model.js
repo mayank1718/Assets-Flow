@@ -6,7 +6,7 @@ const userSchema = new mongoose.Schema({
     required: [true, "Full name is required"],
     trim: true,
     minlength: [2, "Full name must be at least 2 characters"],
-    maxlength: [25, "Full name cannot exceed 100 characters"],
+    maxlength: [100, "Full name cannot exceed 100 characters"],
   },
 
   email: {
@@ -51,6 +51,13 @@ const userSchema = new mongoose.Schema({
     maxlength: [100, "Designation cannot exceed 100 characters"],
     default: "",
   },
+
+  isActive: {
+    type: Boolean,
+    default: true,
+  },
+}, {
+  timestamps: true,
 });
 
 const userModel = mongoose.model("users", userSchema);

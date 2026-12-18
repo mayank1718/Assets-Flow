@@ -106,6 +106,20 @@ export const getNavItems = (role) => {
         },
       ];
 
+    case "auditor":
+      return [
+        {
+          label: "Bookings",
+          to: "/bookings",
+          icon: CalendarDays,
+        },
+        {
+          label: "Assets",
+          to: "/assets",
+          icon: Box,
+        },
+      ];
+
     default:
       return [
         {

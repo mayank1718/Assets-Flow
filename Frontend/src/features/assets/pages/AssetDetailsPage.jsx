@@ -56,6 +56,7 @@ const AssetDetailsPage = () => {
   const { departments, fetchDepartmentsHandler } = useDepartment();
   const { user } = useAuth();
 
+  const isAdmin = user?.role === "admin";
   const isAdminOrManager =
     user && (user.role === "admin" || user.role === "assetManager");
 
@@ -146,12 +147,21 @@ const AssetDetailsPage = () => {
 
         {isAdminOrManager && (
           <div className="flex items-center gap-2 flex-shrink-0">
-            <button
-              type="button"
-              onClick={() => setDeleteDialog(true)}
-              className="inline-flex items-center h-10 px-4 rounded-lg text-sm font-medium text-red-600 border border-red-200 hover:bg-red-50 transition-colors duration-150">
-              Delete
-            </button>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => setDeleteDialog(true)}
+                className="inline-flex items-center h-10 px-4 rounded-lg text-sm font-medium text-red-600 border border-red-200 hover:bg-red-50 transition-colors duration-150"
+              >
+                Delete
+              </button>
+            )}
+            <Link
+              to={`/assets/${id}/allocate`}
+              className="inline-flex items-center h-10 px-4 rounded-lg text-sm font-medium text-amber-800 bg-amber-50 border border-amber-200 hover:bg-amber-100/70 transition-colors duration-150"
+            >
+              {asset.status === "allocated" ? "Return Asset" : "Allocate Asset"}
+            </Link>
             <Link to={`/assets/${id}/edit`}>
               <PrimaryButton>Edit Asset</PrimaryButton>
             </Link>
@@ -194,6 +204,14 @@ const AssetDetailsPage = () => {
                       {asset.status}
                     </Badge>
                   ) : undefined
+                }
+              />
+              <DetailRow
+                label="Assigned To"
+                value={
+                  asset.assignedTo
+                    ? `${asset.assignedTo.fullName || asset.assignedTo.email}${asset.assignedTo.employeeId ? ` (${asset.assignedTo.employeeId})` : ""}`
+                    : undefined
                 }
               />
               <DetailRow

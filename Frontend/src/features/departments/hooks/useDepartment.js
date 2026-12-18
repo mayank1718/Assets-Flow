@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useCallback, useContext } from "react";
 import { DepartmentContext } from "../context/department.context";
 import {
   createDepartment,
@@ -16,124 +16,121 @@ export const useDepartment = () => {
   const { loading, setLoading, error, setError, departments, setDepartments } =
     context;
 
-  // Create department
-  const createDepartmentHandler = async (departmentData) => {
-    setLoading(true);
-    setError(null);
+  const createDepartmentHandler = useCallback(
+    async (departmentData) => {
+      setLoading(true);
+      setError(null);
 
-    try {
-      const val = await createDepartment(departmentData);
+      try {
+        const val = await createDepartment(departmentData);
+        setDepartments((prevDepartments) => [...prevDepartments, val.data]);
+        return val.success;
+      } catch (err) {
+        console.error("Failed to create department:", err);
+        setError(
+          err.response?.data?.message ||
+            err.response?.data?.errors?.[0]?.msg ||
+            "Failed to create department",
+        );
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [setDepartments, setError, setLoading],
+  );
 
-      setDepartments((prevDepartments) => [...prevDepartments, val.data]);
-
-      return val.success;
-    } catch (error) {
-      console.error("Failed to create department:", error);
-
-      setError(error.response?.data?.message || "Failed to create department");
-
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Fetch all departments
-  const fetchDepartmentsHandler = async () => {
+  const fetchDepartmentsHandler = useCallback(async () => {
     setLoading(true);
     setError(null);
 
     try {
       const val = await getAllDepartment();
-
       setDepartments(val.data);
-
       return val.success;
-    } catch (error) {
-      console.error("Failed to fetch departments:", error);
-
-      setError(error.response?.data?.message || "Failed to fetch departments");
-
+    } catch (err) {
+      console.error("Failed to fetch departments:", err);
+      setError(err.response?.data?.message || "Failed to fetch departments");
       return false;
     } finally {
       setLoading(false);
     }
-  };
+  }, [setDepartments, setError, setLoading]);
 
-  // Fetch department by ID
-  const fetchDepartmentByIdHandler = async (id) => {
-    setLoading(true);
-    setError(null);
+  const fetchDepartmentByIdHandler = useCallback(
+    async (id) => {
+      setLoading(true);
+      setError(null);
 
-    try {
-      const val = await getDepartmentById(id);
+      try {
+        const val = await getDepartmentById(id);
+        return val.data;
+      } catch (err) {
+        console.error("Failed to fetch department:", err);
+        setError(err.response?.data?.message || "Failed to fetch department");
+        return null;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [setError, setLoading],
+  );
 
-      return val.data;
-    } catch (error) {
-      console.error("Failed to fetch department:", error);
+  const updateDepartmentHandler = useCallback(
+    async (id, departmentData) => {
+      setLoading(true);
+      setError(null);
 
-      setError(error.response?.data?.message || "Failed to fetch department");
+      try {
+        const val = await updateDepartment(id, departmentData);
+        setDepartments((prevDepartments) =>
+          prevDepartments.map((department) =>
+            department._id === id ? val.data : department,
+          ),
+        );
+        return val.success;
+      } catch (err) {
+        console.error("Failed to update department:", err);
+        setError(
+          err.response?.data?.message ||
+            err.response?.data?.errors?.[0]?.msg ||
+            "Failed to update department",
+        );
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [setDepartments, setError, setLoading],
+  );
 
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  };
+  const updateDepartmentStatusHandler = useCallback(
+    async (id, isActive) => {
+      setLoading(true);
+      setError(null);
 
-  // Update department
-  const updateDepartmentHandler = async (id, departmentData) => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const val = await updateDepartment(id, departmentData);
-
-      setDepartments((prevDepartments) =>
-        prevDepartments.map((department) =>
-          department._id === id ? val.data : department,
-        ),
-      );
-
-      return val.success;
-    } catch (error) {
-      console.error("Failed to update department:", error);
-
-      setError(error.response?.data?.message || "Failed to update department");
-
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Update department status
-  const updateDepartmentStatusHandler = async (id, isActive) => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const val = await updateDepartmentStatus(id, isActive);
-
-      setDepartments((prevDepartments) =>
-        prevDepartments.map((department) =>
-          department._id === id ? val.data : department,
-        ),
-      );
-
-      return val.success;
-    } catch (error) {
-      console.error("Failed to update department status:", error);
-      setError(
-        error.response?.data?.message ||
-          error.response?.data?.errors?.[0]?.msg ||
-          "Failed to update department status",
-      );
-
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  };
+      try {
+        const val = await updateDepartmentStatus(id, isActive);
+        setDepartments((prevDepartments) =>
+          prevDepartments.map((department) =>
+            department._id === id ? val.data : department,
+          ),
+        );
+        return val.success;
+      } catch (err) {
+        console.error("Failed to update department status:", err);
+        setError(
+          err.response?.data?.message ||
+            err.response?.data?.errors?.[0]?.msg ||
+            "Failed to update department status",
+        );
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [setDepartments, setError, setLoading],
+  );
 
   return {
     loading,

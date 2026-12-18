@@ -65,6 +65,10 @@ export const Header = ({ onOpenMobileMenu }) => {
       ? "Administrator"
       : user?.role === "assetManager"
       ? "Asset Manager"
+      : user?.role === "approver"
+      ? "Approver"
+      : user?.role === "auditor"
+      ? "Auditor"
       : "Employee";
 
   const initials = (user?.fullName || user?.name || user?.email || "U")

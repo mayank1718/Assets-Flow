@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useCallback, useContext } from "react";
 import { AuthContext } from "../context/auth.context";
 import {
   getMeApi,
@@ -16,65 +16,65 @@ export const useAuth = () => {
 
   const { loading, setLoading, error, setError, user, setUser } = context;
 
-  const handleRegister = async (
-    fullName,
-    email,
-    password,
-    department,
-    employeeId,
-    designation,
-  ) => {
-    setLoading(true);
-    setError(null);
+  const clearError = useCallback(() => setError(null), [setError]);
 
-    try {
-      const data = await registerApi(
-        fullName,
-        email,
-        password,
-        department,
-        employeeId,
-        designation,
-      );
+  const handleRegister = useCallback(
+    async (fullName, email, password, department, employeeId, designation) => {
+      setLoading(true);
+      setError(null);
 
-      if (data.success && data.user) {
-        setUser(data.user);
+      try {
+        const data = await registerApi(
+          fullName,
+          email,
+          password,
+          department,
+          employeeId,
+          designation,
+        );
+
+        if (data.success && data.user) {
+          setUser(data.user);
+        }
+
+        return Boolean(data.success);
+      } catch (err) {
+        console.error("Registration failed:", err);
+        setError(err);
+        return false;
+      } finally {
+        setLoading(false);
       }
+    },
+    [setError, setLoading, setUser],
+  );
 
-      return Boolean(data.success);
-    } catch (error) {
-      console.error("Registration failed:", error);
-      setError(error);
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  };
+  const handleLogin = useCallback(
+    async (email, password) => {
+      setLoading(true);
+      setError(null);
 
-  const handleLogin = async (email, password) => {
-    setLoading(true);
-    setError(null);
+      try {
+        const data = await loginApi(email, password);
 
-    try {
-      const data = await loginApi(email, password);
+        if (data.success) {
+          setUser(data.user);
+        }
 
-      if (data.success) {
-        setUser(data.user);
+        return Boolean(data.success);
+      } catch (err) {
+        console.error("Login failed:", err);
+        setError(err);
+        return false;
+      } finally {
+        setLoading(false);
       }
+    },
+    [setError, setLoading, setUser],
+  );
 
-      return Boolean(data.success);
-    } catch (error) {
-      console.error("Login failed:", error);
-      setError(error);
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGetMe = async () => {
+  const handleGetMe = useCallback(async () => {
     setLoading(true);
-    setError(null);
 
     try {
       const data = await getMeApi();
@@ -84,16 +84,15 @@ export const useAuth = () => {
       }
 
       return Boolean(data.success);
-    } catch (error) {
-      console.error("Fetching user failed:", error);
-      setError(error);
+    } catch {
+      setUser(null);
       return false;
     } finally {
       setLoading(false);
     }
-  };
+  }, [setLoading, setUser]);
 
-  const handleLogout = async () => {
+  const handleLogout = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -105,19 +104,21 @@ export const useAuth = () => {
       }
 
       return Boolean(data.success);
-    } catch (error) {
-      console.error("Logout failed:", error);
-      setError(error);
+    } catch (err) {
+      console.error("Logout failed:", err);
+      setUser(null);
+      setError(err);
       return false;
     } finally {
       setLoading(false);
     }
-  };
+  }, [setError, setLoading, setUser]);
 
   return {
     loading,
     error,
     user,
+    clearError,
     handleRegister,
     handleLogin,
     handleGetMe,

@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import userModel from "../models/user.model.js";
 
 // Get all employees
@@ -5,7 +6,8 @@ export const getEmployees = async (req, res, next) => {
   try {
     const employees = await userModel
       .find({ role: "employee" })
-      .populate("department", "name code");
+      .populate("department", "name code")
+      .sort({ createdAt: -1 });
 
     res.status(200).json({
       success: true,
@@ -19,6 +21,13 @@ export const getEmployees = async (req, res, next) => {
 // Get employee by ID
 export const getEmployeeById = async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid employee ID",
+      });
+    }
+
     const employee = await userModel
       .findOne({
         _id: req.params.id,
@@ -45,7 +54,15 @@ export const getEmployeeById = async (req, res, next) => {
 // Update employee details
 export const updateEmployee = async (req, res, next) => {
   try {
-    const { name, email, department, employeeId } = req.body;
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid employee ID",
+      });
+    }
+
+    const { fullName, name, email, department, employeeId, designation } =
+      req.body;
 
     const employee = await userModel.findOne({
       _id: req.params.id,
@@ -59,12 +76,21 @@ export const updateEmployee = async (req, res, next) => {
       });
     }
 
-    if (name !== undefined) employee.name = name;
-    if (email !== undefined) employee.email = email;
-    if (department !== undefined) employee.department = department;
-    if (employeeId !== undefined) employee.employeeId = employeeId;
+    const resolvedName = fullName !== undefined ? fullName : name;
+    if (resolvedName !== undefined) employee.fullName = resolvedName.trim();
+    if (email !== undefined) employee.email = email.trim().toLowerCase();
+    if (department !== undefined) {
+      employee.department = department || null;
+    }
+    if (employeeId !== undefined) {
+      employee.employeeId = employeeId.trim() || undefined;
+    }
+    if (designation !== undefined) {
+      employee.designation = designation.trim();
+    }
 
     await employee.save();
+    await employee.populate("department", "name code");
 
     res.status(200).json({
       success: true,
@@ -79,6 +105,13 @@ export const updateEmployee = async (req, res, next) => {
 // Activate / deactivate employee
 export const updateEmployeeStatus = async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid employee ID",
+      });
+    }
+
     const { isActive } = req.body;
 
     if (typeof isActive !== "boolean") {
@@ -88,14 +121,15 @@ export const updateEmployeeStatus = async (req, res, next) => {
       });
     }
 
-    const employee = await userModel.findOneAndUpdate(
-      {
-        _id: req.params.id,
-        role: "employee",
-      },
-      { isActive },
-      { new: true, runValidators: true },
-    )
+    const employee = await userModel
+      .findOneAndUpdate(
+        {
+          _id: req.params.id,
+          role: "employee",
+        },
+        { isActive },
+        { new: true, runValidators: true },
+      )
       .populate("department", "name code");
 
     if (!employee) {

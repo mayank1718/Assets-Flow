@@ -1,15 +1,26 @@
 import bcrypt from "bcrypt";
 import userModel from "../models/user.model.js";
-import { sendToken } from "../utils/token.utils.js";
+import { getCookieOptions, sendToken } from "../utils/token.utils.js";
 import { redis } from "../database/cache.js";
+
+const formatUserResponse = (user) => ({
+  _id: user._id,
+  fullName: user.fullName,
+  email: user.email,
+  role: user.role,
+  department: user.department,
+  employeeId: user.employeeId,
+  designation: user.designation,
+  isActive: user.isActive ?? true,
+});
 
 export const registerController = async (req, res, next) => {
   try {
     const { fullName, email, password } = req.body;
     const isUser = await userModel.findOne({ email });
     if (isUser) {
-      return res.status(401).json({
-        message: "user already registered",
+      return res.status(409).json({
+        message: "User already registered",
         success: false,
       });
     }
@@ -24,16 +35,9 @@ export const registerController = async (req, res, next) => {
     sendToken(user, res);
 
     return res.status(201).json({
-      message: "user registered successfully",
+      message: "User registered successfully",
       success: true,
-      user: {
-        fullName: user.fullName,
-        email: user.email,
-        role: user.role,
-        department: user.department,
-        employeeId: user.employeeId,
-        designation: user.designation,
-      },
+      user: formatUserResponse(user),
     });
   } catch (error) {
     console.log("registration failed:", error);
@@ -46,31 +50,30 @@ export const loginController = async (req, res, next) => {
     const { email, password } = req.body;
     const user = await userModel.findOne({ email }).select("+password");
     if (!user) {
-      return res.status(404).json({
+      return res.status(401).json({
         success: false,
-        message: "invalid credentials",
+        message: "Invalid credentials",
+      });
+    }
+    if (user.isActive === false) {
+      return res.status(403).json({
+        success: false,
+        message: "Your account has been deactivated. Contact an administrator.",
       });
     }
     const isPasswordMatched = await bcrypt.compare(password, user.password);
     if (!isPasswordMatched) {
-      return res.status(404).json({
+      return res.status(401).json({
         success: false,
-        message: "invalid credentials",
+        message: "Invalid credentials",
       });
     }
     sendToken(user, res);
 
     return res.status(200).json({
       success: true,
-      message: "user logged in successfully",
-      user: {
-        fullName: user.fullName,
-        email: user.email,
-        role: user.role,
-        department: user.department,
-        employeeId: user.employeeId,
-        designation: user.designation,
-      },
+      message: "User logged in successfully",
+      user: formatUserResponse(user),
     });
   } catch (error) {
     console.log("failed to login user", error);
@@ -83,15 +86,7 @@ export const getMeController = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       message: "User profile fetched successfully",
-      user: {
-        _id: req.user._id,
-        fullName: req.user.fullName,
-        email: req.user.email,
-        role: req.user.role,
-        department: req.user.department,
-        employeeId: req.user.employeeId,
-        designation: req.user.designation,
-      },
+      user: formatUserResponse(req.user),
     });
   } catch (error) {
     next(error);
@@ -111,7 +106,8 @@ export const logoutController = async (req, res, next) => {
 
     await redis.set(token, "blacklisted", "EX", 7 * 24 * 60 * 60);
 
-    res.clearCookie("token");
+    const { maxAge: _maxAge, ...clearOptions } = getCookieOptions();
+    res.clearCookie("token", clearOptions);
 
     return res.status(200).json({
       success: true,
